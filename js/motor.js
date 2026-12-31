@@ -9,7 +9,9 @@ export const incarcaRute = async () => { R = await (await fetch('data/rute.json'
 const fRoma = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23' });
 export const roma = (d = new Date()) => { const p = Object.fromEntries(fRoma.formatToParts(d).map(x => [x.type, x.value])); return { zi: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute + p.second / 60 }; };
 /* minute de la miezul nopții zilei în care rulează programul; trece de 1440 după miezul nopții */
-export const acum = () => { const r = roma(); const d = (Date.parse(r.zi) - Date.parse(S.zi)) / 864e5; return r.min + d * 1440; };
+/* după 30 decembrie, ziua excursiei rămâne ca arhivă și ceasul ei stă pe loc */
+export const arhiva = () => roma().zi > ZI && S.zi === ZI;
+export const acum = () => { if (arhiva()) return S.cur.la; const r = roma(); const d = (Date.parse(r.zi) - Date.parse(S.zi)) / 864e5; return r.min + d * 1440; };
 export const eZiua = () => roma().zi === ZI;
 export const fmt = m => { m = Math.round(m); m = ((m % 1440) + 1440) % 1440; return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 export const la5 = m => Math.ceil(m / 5 - .01) * 5;
@@ -27,8 +29,8 @@ export function soare(ll, zi = S.zi) {
 
 /* ---------- starea ---------- */
 const nou = () => {
-  const zi = roma().zi, s = { zi, st: {}, cur: null, dur: {}, pauze: {}, extra: [], incl: {}, confirmat: null };
-  if (zi === ZI) { CONFIRMAT.vizitate.forEach(i => s.st[i] = 'vizitat'); s.cur = { id: CONFIRMAT.id, mod: 'aici', la: CONFIRMAT.la }; s.confirmat = 'familie'; }
+  const azi = roma().zi, zi = azi > ZI ? ZI : azi, s = { zi, st: {}, cur: null, dur: {}, pauze: {}, extra: [], incl: {}, confirmat: null };
+  if (azi === ZI) { CONFIRMAT.vizitate.forEach(i => s.st[i] = 'vizitat'); s.cur = { id: CONFIRMAT.id, mod: 'aici', la: CONFIRMAT.la }; s.confirmat = 'familie'; }
   else s.cur = { id: 'home', mod: 'aici', la: START };
   return s;
 };
@@ -36,7 +38,7 @@ export let S = { zi: ZI };
 export function incarca() {
   let s = null; try { s = JSON.parse(localStorage.getItem(CHEIE)); } catch {}
   const azi = roma().zi, veche = s && (Date.parse(azi) - Date.parse(s.zi)) / 864e5;
-  S = s && s.cur && (veche === 0 || (veche === 1 && roma().min < 300)) ? s : nou();
+  S = s && s.cur && s.zi === ZI && azi > ZI ? s : s && s.cur && s.zi <= ZI && (veche === 0 || (veche === 1 && roma().min < 300)) ? s : nou();
 }
 export const salveaza = () => { try { localStorage.setItem(CHEIE, JSON.stringify(S)); } catch {} };
 export const pune = s => { S = s; salveaza(); };

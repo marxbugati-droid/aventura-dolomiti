@@ -8,6 +8,8 @@ Site static (GitHub Pages), fără server și fără chei.
 
 După orice schimbare, măriți `VERSIUNE` în `sw.js`, apoi publicați pe `main`.
 
+**Ziua de 1 ianuarie:** `js/ziua2.js` (`PASI`, `CABANE`, `REZERVA`).
+
 **Fișiere:** `js/motor.js` calcule și progres · `js/app.js` interfață · `js/harta.js` hartă · `js/meteo.js` vreme · `sw.js` mod offline · `data/credite.json` autorii fotografiilor.
 
 **Versiunea veche:** ramura `backup-v1-30dec-1350` sau eticheta `backup-v1-30dec`.

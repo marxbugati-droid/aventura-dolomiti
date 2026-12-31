@@ -6,5 +6,5 @@ Ghid de excursie pentru două zile: 30 decembrie 2026 (Lago di Braies, Tre Cime)
 - `js/ian/`: 1 ianuarie (date, motor de program, hartă, vreme, interfață)
 - Datele și progresul fiecărei zile și ale fiecărui plan se salvează separat, doar în browser.
 
-Site static, fără chei și fără server. Surse foto: `data/credite.json`. Hărți © OpenStreetMap, rute OSRM, vreme Open-Meteo.
+Site static, fără chei și fără server. Surse foto: `data/credite.json`. Hărți © OpenStreetMap, rute OSRM, vreme Open-Meteo, cu MET Norway ca rezervă.
 La fiecare publicare se schimbă `VERSIUNE` în `sw.js`.

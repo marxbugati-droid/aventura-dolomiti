@@ -3,9 +3,9 @@ import { OPRIRI, CAZARE, RESTAURANTE, PREPARATE, DESCOPERA, FILTRE, WEBCAM, OFIC
 import * as m from './motor.js';
 import * as w from './meteo.js';
 import * as h from './harta.js';
-import * as z2 from './ziua2.js';
 
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const Z = document.getElementById('z30'), B = '#30-decembrie/';
+const $ = (s, r = Z) => r.querySelector(s), $$ = (s, r = Z) => [...r.querySelectorAll(s)];
 const E = encodeURIComponent, X = 'target="_blank" rel="noopener"', ic = i => `<svg aria-hidden="true"><use href="icon/semne.svg#${i}"/></svg>`;
 const N1 = x => x.toFixed(x < 10 ? 1 : 0).replace('.', ','), esc = s => String(s).replace(/"/g, '&quot;');
 const cite = o => { try { return JSON.parse(localStorage.getItem(o)) || {}; } catch { return {}; } }, scrie = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -24,19 +24,19 @@ const traseuG = () => { const l = m.ramase().filter(i => i !== 'forst').slice(0,
 const poza = (k, alt, c = '', leni = true) => `<img class="${c}" src="foto/${k}-1280.webp" srcset="foto/${k}-640.webp 640w, foto/${k}-1280.webp 1280w" sizes="(min-width:900px) 520px, 100vw" alt="${esc(alt)}" ${leni ? 'loading="lazy"' : ''} decoding="async">`;
 const credit = k => { const c = credite[k]; if (!c) return ''; const l = c[0] ? `https://commons.wikimedia.org/wiki/File:${E(c[0].replace(/ /g, '_'))}` : 'https://unsplash.com/license'; return `Foto: <a ${X} href="${l}">${c[2]}</a>, ${c[1]}`; };
 function galerie(id) {
-  const o = m.loc(id), d = $('#galerie');
+  const o = m.loc(id), d = $('.galerie');
   d.innerHTML = `<div class="g-sus"><b>${o.n}</b><span id="g-nr">1 / ${o.foto.length}</span><button data-a="inchide" aria-label="Închide">${ic('cruce')}</button></div><div class="g-banda">${o.foto.map((k, i) => `<figure>${poza(k, o.n + ', fotografia ' + (i + 1), '', i > 0)}<figcaption>${o.notaFoto ? o.notaFoto + ' ' : ''}${credit(k)}</figcaption></figure>`).join('')}</div>${o.foto.length > 1 ? `<button class="g-s" data-a="g" data-v="-1" aria-label="Fotografia anterioară">${ic('st')}</button><button class="g-d" data-a="g" data-v="1" aria-label="Fotografia următoare">${ic('dr')}</button>` : ''}`;
   d.showModal(); const b = $('.g-banda', d); b.scrollLeft = 0; b.onscroll = () => $('#g-nr').textContent = `${Math.round(b.scrollLeft / b.clientWidth) + 1} / ${o.foto.length}`;
 }
 
 /* ---------- mesaje scurte, cu anulare ---------- */
 let tt, inapoi;
-function toast(t, undo) { const e = $('#toast'); clearTimeout(tt); inapoi = undo; e.innerHTML = `<span>${t}</span>${undo ? '<button data-a="anuleaza">Anulează</button>' : ''}`; e.className = 'da'; tt = setTimeout(() => e.className = '', undo ? 7000 : 3500); }
+function toast(t, undo) { const e = $('.toast'); clearTimeout(tt); inapoi = undo; e.innerHTML = `<span>${t}</span>${undo ? '<button data-a="anuleaza">Anulează</button>' : ''}`; e.classList.add('da'); tt = setTimeout(() => e.classList.remove('da'), undo ? 7000 : 3500); }
 const cu = (f, t) => { const v = m.copie(); f(); tot(); toast(t, v); };
 
 /* ---------- ACASĂ ---------- */
 const met = id => { const x = w.la(id); return x ? `<span class="met">${ic(x.cod[1])}${x.t}°</span>` : ''; };
-function bord() { if (m.arhiva()) return bordNou();
+function bord() { if (m.arhiva()) return bordArh();
   const s = m.S, t = m.total(), p = t.p, a = m.acum(), cur = m.loc(s.cur.id), urm = p.it[0], azi = m.eZiua();
   const L = urm ? m.loc(urm.id) : CAZARE, x = urm || p.acasa, aici = s.cur.mod === 'aici', ap = m.soare((urm ? L : cur).ll).apus, wx = w.la(aici ? s.cur.id : L.id);
   const vechi = !s.gata && (s.confirmat !== 'manual' || a - s.cur.la > 90) && s.cur.id !== 'home' || (azi && s.cur.id === 'home' && !s.gata);
@@ -76,55 +76,22 @@ function bord() { if (m.arhiva()) return bordNou();
     </dl>
     <p class="mic">Orele sunt estimate, cu 20% rezervă de iarnă, fără trafic. ${w.actualizat() ? `Vremea: Open-Meteo, actualizată la ${w.actualizat()}.` : meteoErr ? 'Vremea nu s-a putut încărca acum.' : ''}</p>
   </section>
-  ${p.it.length > 1 ? `<section class="urm"><h3>Mai departe</h3><ol>${p.it.slice(1, 5).map(y => `<li><a href="#traseu/${y.id}">${poza(m.loc(y.id).foto[0] || 'home1', m.loc(y.id).n)}<span><b>${m.loc(y.id).n}</b><small>${m.durata(y.cond)} cu mașina${y.intuneric ? ', după apus' : ''}</small></span><time>${m.fmt(m.la5(y.sos))}</time></a></li>`).join('')}</ol><a class="leg" href="#traseu">Tot traseul</a></section>` : ''}
+  ${p.it.length > 1 ? `<section class="urm"><h3>Mai departe</h3><ol>${p.it.slice(1, 5).map(y => `<li><a href="${B}traseu/${y.id}">${poza(m.loc(y.id).foto[0] || 'home1', m.loc(y.id).n)}<span><b>${m.loc(y.id).n}</b><small>${m.durata(y.cond)} cu mașina${y.intuneric ? ', după apus' : ''}</small></span><time>${m.fmt(m.la5(y.sos))}</time></a></li>`).join('')}</ol><a class="leg" href="${B}traseu">Tot traseul</a></section>` : ''}
   <section class="rapid"><a class="b" ${X} href="${nav(CAZARE)}">${ic('pat')}Înapoi la cazare</a><a class="b" ${X} href="${traseuG()}">${ic('traseu')}Restul traseului în Google Maps</a><a class="b" href="tel:112">${ic('sos')}Urgențe 112</a></section>`;
 }
 const deschis = (r, t) => r.buc.some(b => t >= b[0] - 5 && t <= b[1] - 15);
 function alertaMasa(y) {
   const o = m.loc(y.id), z = y.id === 'rienz' ? 'dobbiaco' : 'brunico', alt = RESTAURANTE.filter(r => r.z === z && r.id !== y.id && deschis(r, y.sos));
-  return `<section class="alerta">${ic('furculita')}<div><h3>${o.n}: bucătăria ${y.buc === 'tarziu' ? 'e închisă' : 'încă nu e deschisă'} la ${m.fmt(m.la5(y.sos))}</h3><p>${alt.length ? `Deschise la ora asta: ${alt.map(r => `<a href="tel:${r.tel}">${r.n}</a>`).join(', ')}.` : 'Nu am o variantă apropiată deschisă la ora asta.'} Sunați înainte.</p><a class="b" href="#mai-mult/restaurante">Vezi restaurantele</a></div></section>`;
+  return `<section class="alerta">${ic('furculita')}<div><h3>${o.n}: bucătăria ${y.buc === 'tarziu' ? 'e închisă' : 'încă nu e deschisă'} la ${m.fmt(m.la5(y.sos))}</h3><p>${alt.length ? `Deschise la ora asta: ${alt.map(r => `<a href="tel:${r.tel}">${r.n}</a>`).join(', ')}.` : 'Nu am o variantă apropiată deschisă la ora asta.'} Sunați înainte.</p><a class="b" href="${B}mai-mult/restaurante">Vezi restaurantele</a></div></section>`;
 }
 
-/* ---------- 1 IANUARIE ---------- */
-let v2 = null, v2er = false, plec = +(cite('aventura-ian').plec || z2.PLEC), facut = new Set(cite('aventura-ian').facut || []), bagaj = new Set(cite('aventura-ian').bagaj || []);
-const tineIan = () => scrie('aventura-ian', { plec, facut: [...facut], bagaj: [...bagaj] });
-async function vreme2() {
-  try { const l = [z2.SUS, z2.TERME], r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.map(x => x.ll[0])}&longitude=${l.map(x => x.ll[1])}&hourly=temperature_2m,apparent_temperature,precipitation_probability,snowfall,cloud_cover,weather_code,wind_speed_10m&timezone=Europe%2FRome&start_date=${z2.ZI2}&end_date=${z2.ZI2}`, { signal: AbortSignal.timeout?.(12000) }); if (!r.ok) throw 0; v2 = { la: m.roma().min, l: await r.json() }; v2er = false; } catch { v2er = !v2; }
-  if (ruta[0] === '1-ianuarie') ian(); else if (ruta[0] === 'acasa' && m.arhiva()) bordNou();
-}
-const oreV = i => v2 ? [11, 12, 13, 14, 15, 16, 17].map(o => { const x = v2.l[i].hourly; return { o, t: Math.round(x.temperature_2m[o]), s: Math.round(x.apparent_temperature[o]), p: x.precipitation_probability[o], n: x.snowfall[o], nor: x.cloud_cover[o], c: w.cod(x.weather_code[o]) }; }) : null;
-const banda = l => l ? `<div class="ore" tabindex="0" aria-label="Prognoza pe ore">${l.map(o => `<div><span>${o.o}:00</span>${ic(o.c[1])}<b>${o.t}°</b><small>${o.p ?? 0}%</small></div>`).join('')}</div>` : `<p class="mic">${v2er ? 'Vremea nu s-a putut încărca acum.' : 'Se încarcă vremea…'}</p>`;
-const apusSus = () => m.soare(z2.SUS.ll, z2.ZI2).apus;
-function bordNou() {
-  const l = oreV(0), azi = m.roma().zi, t = m.total(), nume = azi < z2.ZI2 ? 'Mâine, 1 ianuarie' : azi === z2.ZI2 ? 'Azi, 1 ianuarie' : '1 ianuarie';
-  $('#incepe').textContent = nume; const e = $('.erou-b a'); e.textContent = 'Ziua de 30 decembrie';
-  $('#bord').innerHTML = `<article class="acum"><div class="acum-f">${poza('siusi', 'Alpe di Siusi iarna, cu Sassolungo', '', false)}</div><div class="acum-t"><p class="eticheta">${nume}</p><h2>Alpe di Siusi</h2><p>Zăpadă, panoramă și târgul din Bolzano spre seară.</p>
-    <div class="eta" style="margin-top:16px"><div><b>${m.fmt(plec)}</b><span>plecare</span></div><div><b>30 min</b><span>cu mașina</span></div><div><b>${l ? l[2].t + ' °C' : '1.850 m'}</b><span>${l ? 'sus, la ora 13' : 'altitudine'}</span></div></div>
-    <a class="b aur mare" href="#1-ianuarie">Vezi programul zilei</a><div class="trei"><a class="b" ${X} href="${nav(z2.JOS)}">${ic('nav')}Drum</a><a class="b" ${X} href="${z2.CAMERE[1][1]}">${ic('video')}Webcam</a><a class="b" href="#1-ianuarie/cabane">${ic('furculita')}Cabane</a></div></div></article>
-  <section class="urm"><h3>Excursia de pe 30 decembrie</h3><p>${t.total ? `${N1(t.total)} km, cu Braies, Tre Cime, Misurina și San Candido.` : ''} Totul a rămas aici.</p><ol>${['braies', 'trecime', 'misurina', 'fiscalina'].map(i => `<li><a href="#traseu/${i}">${poza(m.loc(i).foto[0], m.loc(i).n)}<span><b>${m.loc(i).n}</b><small>${m.loc(i).foto.length} fotografii</small></span>${ic('dr')}</a></li>`).join('')}</ol><a class="leg" href="#traseu">Toată ziua</a></section>
-  <section class="rapid"><a class="b" ${X} href="${nav(CAZARE)}">${ic('pat')}Înapoi la cazare</a><a class="b" href="#descopera">${ic('busola')}Alte locuri</a><a class="b" href="tel:112">${ic('sos')}Urgențe 112</a></section>`;
-}
-const zile = a => `<nav class="seg zile" aria-label="Ziua"><a href="#traseu" ${a === 30 ? 'aria-current="page"' : ''}>30 decembrie</a><a href="#1-ianuarie" ${a === 1 ? 'aria-current="page"' : ''}>1 ianuarie</a></nav>`;
-const pasi = (l, k) => `<ol class="pasi">${l.map((x, i) => { const o = plec + x.min, id = k + i, rau = x.cob && o > 1050 ? 'Prea aproape de ultima cursă, plecați mai devreme.' : x.cob && o > apusSus() ? 'După apus.' : x.targ && o > 1110 ? 'Căsuțele se închid la 19:00.' : ''; return `<li class="${facut.has(id) ? 'gata' : ''}"><button class="bifa" data-a="bifa" data-v="${id}" aria-pressed="${facut.has(id)}" aria-label="Făcut: ${esc(x.n)}">${ic('ok')}</button><div><time>${m.fmt(o)}</time><h3>${x.n}</h3><p>${x.d}</p>${rau ? `<p class="at">${ic('alerta')}${rau}</p>` : ''}${x.nav || x.tel || x.la ? `<div class="doi">${x.nav ? `<a class="b" ${X} href="${nav(x.nav)}">${ic('nav')}Navighează</a>` : ''}${x.tel ? `<a class="b" href="tel:${x.tel}">${ic('tel')}Sună</a>` : ''}${x.web ? `<a class="b" ${X} href="${x.web}">${ic('ext')}Rezervă</a>` : ''}${x.la ? `<a class="b" href="#1-ianuarie/${x.la}">${ic('furculita')}Vezi cabanele</a>` : ''}</div>` : ''}</div></li>`; }).join('')}</ol>`;
-function ian() {
-  const l = oreV(0), v = $('#v-1-ianuarie'), nor = l && l.slice(1, 5).reduce((a, x) => a + x.nor, 0) / 4, des = new Set($$('details[open]', v).map(d => d.dataset.k));
-  v.innerHTML = `<div class="lat ian">${zile(1)}
-  <header class="ian-c"><button data-a="gal2" aria-label="Fotografii: Alpe di Siusi">${poza('siusi', 'Alpe di Siusi iarna, cu Sassolungo și Sassopiatto', '', false)}<span class="nrf">${ic('camera')}3</span></button><div><h1>Alpe di Siusi</h1><p>Seiser Alm, vineri, 1 ianuarie 2027</p></div></header>
-  <section class="cifre"><h3>Vremea sus, la 1.850 m</h3>${banda(l)}${l ? `<p>${nor > 85 ? 'Prognoza arată mulți nori la prânz. Verificați camera live înainte de plecare.' : nor > 55 ? 'Nori și ferestre de cer. Camera live vă spune cel mai bine.' : 'Cer destul de liber la prânz, bun pentru panoramă.'} Se simte ca ${Math.min(...l.map(x => x.s))} °C.</p>` : ''}<p class="mic">Procentele arată șansa de ninsoare. Soarele apune la ${m.fmt(apusSus())}. ${v2 ? `Prognoză Open-Meteo, încărcată la ${m.fmt(v2.la)}.` : ''}</p></section>
-  <section class="alerta">${ic('ochi')}<div><h3>La 10:30, uitați-vă pe webcam</h3><p>Dacă nu se văd munții, mergeți la Merano. Planul e mai jos.</p><div class="doi"><a class="b" ${X} href="${z2.CAMERE[1][1]}">${ic('video')}Camera live</a><a class="b" href="#1-ianuarie/merano">Planul Merano</a></div></div></section>
-  <h2>Programul</h2>
-  <div class="pas ora"><span>Ora plecării. Restul orelor se mută singure.</span><button data-a="plec" data-v="-15" aria-label="Mai devreme cu 15 minute">${ic('minus')}</button><b>${m.fmt(plec)}</b><button data-a="plec" data-v="15" aria-label="Mai târziu cu 15 minute">${ic('plus')}</button></div>
-  ${pasi(z2.PASI, 'a')}<p class="mic">Ore estimate, fără trafic și fără coadă la telecabină.</p>
-  <h2 id="x-cabane">Unde mâncați sus</h2><p>Orele sunt cele obișnuite, după Google Maps. Pentru 1 ianuarie nu sunt confirmate, deci sunați înainte.</p>
-  <div class="lista">${z2.CABANE.map(c => `<article class="rest"><h3>${c.n}</h3><p>${c.d} ${c.p} de persoană, orientativ.</p><div class="doi"><a class="b" href="tel:${c.tel}">${ic('tel')}Sună</a><a class="b" ${X} href="https://www.google.com/maps/dir/?api=1&origin=${E(z2.SUS.ll.join(','))}&destination=${E(c.ll.join(','))}&destination_place_id=${c.pid}&travelmode=walking">${ic('nav')}Pe jos</a></div>${c.web ? `<p class="alte"><a ${X} href="${c.web}">Site și meniu</a></p>` : ''}</article>`).join('')}</div>
-  <h2>Ce trasee alegeți</h2><dl class="tr">${z2.TRASEE.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl><p class="mic">Rămâneți pe potecile marcate. Pe pârtiile de schi și de fond nu e voie pe jos.</p>
-  <h2>Costuri pentru doi</h2><dl class="det bani"><div><dt>Telecabina</dt><dd>circa 60 € dus-întors</dd></div><div><dt>Prânz</dt><dd>40–60 €</dd></div><div><dt>Carburant</dt><dd>circa 10 €</dd></div><div><dt>Parcare la Siusi</dt><dd>gratuită, în aer liber</dd></div><div><dt>Total</dt><dd><b>110–130 €</b>, fără târg și cină</dd></div></dl><p class="mic">Estimări. Prețul exact al telecabinei e la casă: +39 0471 709600.</p>
-  <h2>De luat cu voi</h2><ul class="bag">${z2.BAGAJ.map((b, i) => `<li><button data-a="bagaj" data-v="${i}" aria-pressed="${bagaj.has(i)}"><i>${ic('ok')}</i>${b}</button></li>`).join('')}</ul>
-  <h2>De știut</h2><ul class="sfat"><li>${ic('masina')}<div><h3>Mașina rămâne jos</h3><p>Între 9 și 17 drumul spre platou e închis pentru mașini. Se urcă doar cu telecabina sau autobuzul.</p></div></li><li>${ic('ninge')}<div><h3>Drum alunecos</h3><p>Ninge în noaptea de 31. Plecați doar cu anvelope de iarnă și verificați <a ${X} href="https://traffico.provincia.bz.it/">starea drumurilor</a>.</p></div></li><li>${ic('munte')}<div><h3>Evitați Passo Sella și Passo Gardena</h3><p>Pe 26 decembrie erau închise din cauza avalanșelor. Traseul de mai sus nu trece pe acolo.</p></div></li><li>${ic('pat')}<div><h3>După petrecere</h3><p>Conduce doar cine e odihnit și fără alcool în sânge. Altfel, autobuzul 170 din Bolzano oprește chiar la telecabină; verificați orele de sărbătoare.</p></div></li></ul>
-  <h2>Camere live</h2><ul class="lk">${z2.CAMERE.map(x => `<li><a ${X} href="${x[1]}">${ic('video')}<span><b>${x[0]}</b></span>${ic('ext')}</a></li>`).join('')}</ul>
-  <h2 id="x-merano">Dacă e ceață: Merano</h2><div class="rez-f">${poza('merano', 'Kurhaus din Merano')}</div><p>Drum pe vale, târg și apă caldă. La Merano, aceleași ore:</p>${banda(oreV(1))}${pasi(z2.REZERVA, 'b')}
-  <div class="doi"><button class="b" data-a="imparte2">${ic('imparte')}Trimite ziua</button><a class="b" href="tel:112">${ic('sos')}Urgențe 112</a></div></div>`;
-  $$('details', v).forEach(d => d.open = des.has(d.dataset.k));
+/* ---------- ARHIVĂ: după 30 decembrie ziua se păstrează, fără ore live ---------- */
+function bordArh() {
+  const t = m.total(), o = OPRIRI.filter(x => !x.opt && x.id !== 'forst');
+  $('#incepe').textContent = 'Vezi rezumatul'; 
+  $('#bord').innerHTML = `<article class="acum"><div class="acum-f">${poza('monterota6', 'Vedere de iarnă de la Monte Rota', '', false)}</div><div class="acum-t"><p class="unde">Miercuri, 30 decembrie 2026</p><h2>Ziua din Alta Pusteria</h2><p>Lacuri, Tre Cime și târguri de Crăciun. Totul a rămas aici: opriri, poze, hartă și sfaturi.</p><div class="eta" style="margin-top:16px"><div><b>${o.length}</b><span>opriri principale</span></div><div><b>${N1(t.total)} km</b><span>traseul planificat</span></div><div><b>${t.viz}</b><span>marcate vizitate</span></div></div><a class="b aur mare" href="${B}traseu">Deschide traseul</a></div></article>
+  <section class="urm"><h3>Opririle zilei</h3><ol>${o.map(L => `<li><a href="${B}traseu/${L.id}">${poza(L.foto[0], L.n)}<span><b>${L.n}</b><small>${L.de || ''}</small></span>${ic('dr')}</a></li>`).join('')}</ol></section>
+  <section class="rapid"><a class="b" href="${B}harta">${ic('harta')}Harta zilei</a><button class="b" data-a="pdf">${ic('pdf')}Salvează PDF</button><a class="b" ${X} href="${nav(CAZARE)}">${ic('pat')}Înapoi la cazare</a></section>`;
 }
 
 /* ---------- TRASEU ---------- */
@@ -162,7 +129,7 @@ function traseu() {
       </article></li>`;
   };
   const v = $('#v-traseu');
-  v.innerHTML = `<div class="lat">${zile(30)}<header class="cap"><h1>Traseul zilei</h1><p>${m.arhiva() ? 'Miercuri, 30 decembrie, păstrat cu toate opririle și sfaturile.' : p.acasa ? `${p.it.length} opriri rămase, ${N1(p.km)} km. Înapoi pe la <b>${m.fmt(m.la5(p.acasa.sos))}</b>.` : 'Excursia s-a încheiat.'}</p><div class="doi"><button class="b" data-a="initial">${ic('undo')}Programul inițial</button><button class="b" data-a="pdf">${ic('pdf')}Salvează PDF</button></div></header>
+  v.innerHTML = `<div class="lat"><header class="cap"><h1>Traseul zilei</h1><p>${m.arhiva() ? 'Miercuri, 30 decembrie, păstrat cu toate opririle și sfaturile.' : p.acasa ? `${p.it.length} opriri rămase, ${N1(p.km)} km. Înapoi pe la <b>${m.fmt(m.la5(p.acasa.sos))}</b>.` : 'Excursia s-a încheiat.'}</p><div class="doi"><button class="b" data-a="initial">${ic('undo')}Programul inițial</button><button class="b" data-a="pdf">${ic('pdf')}Salvează PDF</button></div></header>
   <ol class="linia"><li class="cap-l"><span>${ic('pat')}</span><div><b>09:00, Untermoserhof</b><small>Plecare din Bolzano, pe A22 și SS49</small></div></li>${o.map(card).join('')}<li class="cap-l"><span>${ic('pat')}</span><div><b>${s.gata ? m.fmt(s.gata) : p.acasa ? m.fmt(m.la5(p.acasa.sos)) : ''}, înapoi la Untermoserhof</b><small>${p.acasa ? `${m.durata(p.acasa.cond)} cu mașina, ${N1(p.acasa.km)} km. ` : ''}${CAZARE.adr}</small><div class="doi"><a class="b aur" ${X} href="${nav(CAZARE)}">${ic('nav')}Navighează</a>${s.gata ? '' : `<button class="b" data-a="ajuns" data-id="home">${ic('steag')}Am ajuns</button>`}</div></div></li></ol></div>`;
   $$('details', v).forEach(d => d.open = desc.has(d.dataset.k));
 }
@@ -170,9 +137,9 @@ function traseu() {
 /* ---------- HARTA ---------- */
 function harta() {
   const v = $('#v-harta');
-  if (!v.innerHTML) v.innerHTML = `<div id="h-el"></div><div class="h-sus"><button data-a="h-ramas" id="h-ramas" aria-pressed="false">${ic('straturi')}Doar traseul rămas</button></div><div class="h-dr"><button data-a="gps-h" aria-label="Arată poziția mea">${ic('gps')}</button><button data-a="h-centru" aria-label="Arată tot traseul">${ic('traseu')}</button><button data-a="h-plin" id="h-plin" aria-label="Hartă pe tot ecranul">${ic('ecran')}</button></div><div class="h-jos"><p id="h-nota"></p><p class="leg-h"><span class="l1">următorul drum</span><span class="l2">rămas</span><span class="l3">parcurs</span></p></div>`;
+  if (!v.innerHTML) v.innerHTML = `<div id="h-el" class="h-el"></div><div class="h-sus"><button data-a="h-ramas" id="h-ramas" aria-pressed="false">${ic('straturi')}Doar traseul rămas</button></div><div class="h-dr"><button data-a="gps-h" aria-label="Arată poziția mea">${ic('gps')}</button><button data-a="h-centru" aria-label="Arată tot traseul">${ic('traseu')}</button><button data-a="h-plin" id="h-plin" aria-label="Hartă pe tot ecranul">${ic('ecran')}</button></div><div class="h-jos"><p id="h-nota"></p><p class="leg-h"><span class="l1">următorul drum</span><span class="l2">rămas</span><span class="l3">parcurs</span></p></div>`;
   h.porneste($('#h-el'), (t, o) => t === 'r' ? `<b>${o.n}</b><br>${o.sp}. ${o.pret}<div class="pp"><a ${X} href="${rNav(o)}">Navighează</a><a href="tel:${o.tel}">Sună</a></div>` : t === 'p' ? `<b>Parcare: ${o.n}</b><br>${o.parc}<div class="pp"><a ${X} href="${nG(o)}">Navighează</a></div>` :
-    `${o.foto?.[0] ? `<img src="foto/${o.foto[0]}-640.webp" alt="">` : ''}<b>${o.n}</b><br>${popTxt(o)}<div class="pp"><a ${X} href="${nG(o)}">Google</a><a ${X} href="${nA(o)}">Apple</a><a ${X} href="${nW(o)}">Waze</a>${o.id !== 'home' ? `<a href="#traseu/${o.id}">Detalii</a>` : ''}</div>`);
+    `${o.foto?.[0] ? `<img src="foto/${o.foto[0]}-640.webp" alt="">` : ''}<b>${o.n}</b><br>${popTxt(o)}<div class="pp"><a ${X} href="${nG(o)}">Google</a><a ${X} href="${nA(o)}">Apple</a><a ${X} href="${nW(o)}">Waze</a>${o.id !== 'home` ? `<a href="${B}traseu/${o.id}">Detalii</a>` : `'}</div>`);
 }
 const popTxt = o => { const x = m.program().it.find(y => y.id === o.id); return x ? `Sosire ${m.fmt(m.la5(x.sos))}, estimat` : m.S.st[o.id] === 'vizitat' ? 'Vizitat' : o.id === m.S.cur.id ? 'Ultima poziție confirmată' : o.adr || ''; };
 
@@ -185,10 +152,10 @@ function descopera() {
   <div class="chips filt" role="group" aria-label="Filtre">${FILTRE.map(([k, n]) => `<button data-a="filtru" data-v="${k}" aria-pressed="${filtre.has(k)}">${n}</button>`).join('')}</div>
   ${l.length ? `<div class="grila">${l.map(d => {
     const o = m.S.gata || m.arhiva() ? null : m.ocol(d.id), inP = m.S.extra.some(e => e.id === d.id), ap = m.soare(d.ll).apus, tarziu = d.lum && a + 20 > ap;
-    const v = d.id === 'siusi' ? 'Planul pentru 1 ianuarie' : m.arhiva() ? (d.aproape ? 'Aproape de cazare' : '') : d.aproape ? 'Altă zi: aproape de cazare' : d.azi && o && o.min <= 40 && !tarziu ? 'Merită azi' : tarziu && d.azi ? 'Prea târziu azi: apune soarele' : 'Mai bine altă zi';
-    return `<article class="loc">${d.foto.length ? `<button class="loc-f" data-a="galerie" data-id="${d.id}" aria-label="Fotografii: ${esc(d.n)}">${poza(d.foto[0], d.n)}</button>` : `<div class="loc-f fara">${ic('munte')}<span>Fără fotografie liberă de folosit</span></div>`}<div class="loc-t"><div class="linie">${v ? `<span class="st ${v === 'Merită azi' || d.id === 'siusi' ? 'bun' : ''}">${v}</span>` : ''}<button class="ico ${f.includes(d.id) ? 'plin' : ''}" data-a="fav" data-id="${d.id}" aria-pressed="${f.includes(d.id)}" aria-label="Favorit: ${esc(d.n)}">${ic('inima')}</button></div><h2>${d.n}${d.de ? `<em>${d.de}</em>` : ''}</h2><p>${d.d}</p>
+    const v = m.arhiva() ? (d.aproape ? 'Aproape de cazare' : '') : d.aproape ? 'Altă zi: aproape de cazare' : d.azi && o && o.min <= 40 && !tarziu ? 'Merită azi' : tarziu && d.azi ? 'Prea târziu azi: apune soarele' : 'Mai bine altă zi';
+    return `<article class="loc">${d.foto.length ? `<button class="loc-f" data-a="galerie" data-id="${d.id}" aria-label="Fotografii: ${esc(d.n)}">${poza(d.foto[0], d.n)}</button>` : `<div class="loc-f fara">${ic('munte')}<span>Fără fotografie liberă de folosit</span></div>`}<div class="loc-t"><div class="linie">${v ? `<span class="st ${v === 'Merită azi' ? 'bun' : ''}">${v}</span>` : ''}<button class="ico ${f.includes(d.id) ? 'plin' : ''}" data-a="fav" data-id="${d.id}" aria-pressed="${f.includes(d.id)}" aria-label="Favorit: ${esc(d.n)}">${ic('inima')}</button></div><h2>${d.n}${d.de ? `<em>${d.de}</em>` : ''}</h2><p>${d.d}</p>
     <dl class="det">${d._d != null ? rnd('De la voi', N1(d._d) + ' km în linie dreaptă') : ''}${o ? rnd('Ocol azi', `+${N1(o.km)} km, +${m.durata(o.min)} condus`) : ''}${m.arhiva() && m.km('home', d.id) != null ? rnd('De la cazare', `${N1(m.km('home', d.id))} km, circa ${m.durata(m.cond('home', d.id))}`) : ''}${rnd('Vizita', m.durata(d.dur))}${rnd('Costuri', d.cost)}${rnd('Iarna', d.iarna)}</dl>
-    <div class="doi"><a class="b" ${X} href="${nav(d)}">${ic('nav')}Navighează</a>${inP ? `<button class="b" data-a="scoate" data-id="${d.id}">${ic('minus')}Scoate</button>` : o ? `<button class="b" data-a="adauga" data-id="${d.id}">${ic('plus')}Adaugă azi</button>` : ''}</div>${d.id === 'siusi' ? '<a class="b aur" href="#1-ianuarie">Vezi programul zilei</a>' : ''}${d.site ? `<p class="alte"><a ${X} href="${d.site}">Site oficial</a></p>` : ''}</div></article>`;
+    <div class="doi"><a class="b" ${X} href="${nav(d)}">${ic('nav')}Navighează</a>${inP ? `<button class="b" data-a="scoate" data-id="${d.id}">${ic('minus')}Scoate</button>` : o ? `<button class="b" data-a="adauga" data-id="${d.id}">${ic('plus')}Adaugă azi</button>` : ''}</div>${d.site ? `<p class="alte"><a ${X} href="${d.site}">Site oficial</a></p>` : ''}</div></article>`;
   }).join('')}</div>` : '<p class="gol">Niciun loc nu se potrivește cu toate filtrele alese. Renunțați la unul dintre ele.</p>'}</div>`;
 }
 
@@ -212,31 +179,29 @@ const sub = {
     return `<p>Schimbați orice valoare. Distanța vine din traseul de azi.</p><form class="bug" onsubmit="return false"><div class="rez"><div><span>Distanța totală</span><b>${N1(t.total)} km</b></div><div><span>Carburant</span><b id="b-c"></b></div><div class="mare"><span>Total estimativ</span><b id="b-t"></b></div><div><span>De persoană</span><b id="b-p"></b></div></div>
     ${F('cons', 'Consum', 'l/100 km', .1, 1)}${F('pret', 'Preț carburant', '€/litru', .01, 1)}${F('taxe', 'Autostradă, dus-întors', '€', .1)}${F('parc', 'Parcări', '€', 1, 1)}${F('mese', 'Restaurante', '€', 5, 1)}${F('intrari', 'Intrări și activități', '€', 1, 1)}${F('pers', 'Persoane', '', 1)}</form><p class="mic">Autostrada: 3,70 € Bolzano Sud – Bressanone, clasa A, în fiecare sens. Parcările și mesele sunt estimări, puneți ce ați plătit.</p>`;
   },
-  favorite() { const f = m.fav().map(m.loc).filter(Boolean); return f.length ? `<ul class="lk">${f.map(o => `<li><a href="#${OPRIRI.includes(o) ? 'traseu/' + o.id : 'descopera'}">${o.foto[0] ? `<img src="foto/${o.foto[0]}-640.webp" alt="" loading="lazy">` : ic('munte')}<span><b>${o.n}</b><small>${o.de || ''}</small></span></a><button class="ico plin" data-a="fav" data-id="${o.id}" aria-label="Scoate din favorite: ${esc(o.n)}">${ic('inima')}</button></li>`).join('')}</ul>` : '<p class="gol">Încă nu aveți favorite. Apăsați inima de pe un loc și îl găsiți aici.</p><a class="b" href="#descopera">Descoperă locuri</a>'; },
-  info: () => `<ul class="sfat"><li>${ic('masina')}<div><h3>Anvelope de iarnă</h3><p>Pe zăpadă sau gheață se circulă în Alto Adige doar cu anvelope de iarnă sau lanțuri montate.</p></div></li><li>${ic('alerta')}<div><h3>Nu călcați pe lacuri</h3><p>La Lago di Braies mersul pe gheață e interzis.</p></div></li><li>${ic('soare')}<div><h3>Lumina ține până pe la ${m.fmt(m.soare([46.73, 12.22]).apus + 20)}</h3><p>Soarele apune la ${m.fmt(m.soare([46.73, 12.22]).apus)}, dar munții îl ascund mai devreme.</p></div></li><li>${ic('ninge')}<div><h3>Ninsoare la început de ianuarie</h3><p>Prognoza arată ninsori slabe până pe 3 ianuarie. Verificați drumurile înainte de plecare.</p></div></li><li>${ic('munte')}<div><h3>Avalanșe</h3><p>După ninsorile de Crăciun, pericolul e ridicat sus. Rămâneți pe drumuri și poteci deschise.</p></div></li><li>${ic('parcare')}<div><h3>Parcări</h3><p>Aproape toate se plătesc. Tariful bun e cel de pe panou.</p></div></li></ul><p class="alte"><a href="#mai-mult/webcamuri">Starea drumurilor</a><a href="#mai-mult/poze">Surse</a></p>`,
+  favorite() { const f = m.fav().map(m.loc).filter(Boolean); return f.length ? `<ul class="lk">${f.map(o => `<li><a href="${B}${OPRIRI.includes(o) ? 'traseu/' + o.id : 'descopera'}">${o.foto[0] ? `<img src="foto/${o.foto[0]}-640.webp" alt="" loading="lazy">` : ic('munte')}<span><b>${o.n}</b><small>${o.de || ''}</small></span></a><button class="ico plin" data-a="fav" data-id="${o.id}" aria-label="Scoate din favorite: ${esc(o.n)}">${ic('inima')}</button></li>`).join('')}</ul>` : `<p class="gol">Încă nu aveți favorite. Apăsați inima de pe un loc și îl găsiți aici.</p><a class="b" href="${B}descopera">Descoperă locuri</a>`; },
+  info: () => `<ul class="sfat"><li>${ic('masina')}<div><h3>Anvelope de iarnă</h3><p>Pe zăpadă sau gheață se circulă în Alto Adige doar cu anvelope de iarnă sau lanțuri montate.</p></div></li><li>${ic('alerta')}<div><h3>Nu călcați pe lacuri</h3><p>La Lago di Braies mersul pe gheață e interzis.</p></div></li><li>${ic('soare')}<div><h3>Lumina ține până pe la ${m.fmt(m.soare([46.73, 12.22]).apus + 20)}</h3><p>Soarele apune la ${m.fmt(m.soare([46.73, 12.22]).apus)}, dar munții îl ascund mai devreme.</p></div></li><li>${ic('ninge')}<div><h3>Ninsoare la început de ianuarie</h3><p>Prognoza arată ninsori slabe până pe 3 ianuarie. Verificați drumurile înainte de plecare.</p></div></li><li>${ic('munte')}<div><h3>Avalanșe</h3><p>După ninsorile de Crăciun, pericolul e ridicat sus. Rămâneți pe drumuri și poteci deschise.</p></div></li><li>${ic('parcare')}<div><h3>Parcări</h3><p>Aproape toate se plătesc. Tariful bun e cel de pe panou.</p></div></li></ul><p class="alte"><a href="${B}mai-mult/webcamuri">Starea drumurilor</a><a href="${B}mai-mult/poze">Surse</a></p>`,
   urgente: () => `<a class="b sos" href="tel:112">${ic('sos')}Sună la 112</a><p>112 e numărul unic în Italia, inclusiv pentru salvamont. Funcționează și fără credit.</p><button class="b" data-a="unde">${ic('gps')}Arată coordonatele mele</button><p id="unde" class="mic">Coordonatele apar doar pe acest ecran, ca să le puteți citi la telefon.</p><ul class="lk"><li><a href="tel:+390471200198">${ic('tel')}<span><b>Informații trafic Alto Adige</b><small>+39 0471 200198</small></span></a></li><li><a ${X} href="${nG(CAZARE)}">${ic('pat')}<span><b>Înapoi la cazare</b><small>${CAZARE.n}, ${CAZARE.adr}</small></span></a></li></ul>`,
   setari() { const g = (k, n, l) => `<fieldset><legend>${n}</legend><div class="seg">${l.map(([v, t]) => `<button data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${(set[k] || l[0][0]) === v}">${t}</button>`).join('')}</div></fieldset>`; return `${g('tema', 'Aspect', [['auto', 'Automat'], ['luminos', 'Luminos'], ['intunecat', 'Întunecat']])}${g('nav', 'Butonul Navighează deschide', [['google', 'Google Maps'], ['apple', 'Apple Maps'], ['waze', 'Waze']])}${g('pasager', 'Mod simplu pentru pasager', [['', 'Oprit'], ['1', 'Pornit']])}<p class="mic">Modul simplu mărește butoanele și ascunde detaliile secundare.</p><fieldset><legend>Pe ecranul telefonului</legend><p>${inst ? '<button class="b" data-a="instaleaza">Instalează aplicația</button>' : 'Pe iPhone, în Safari: butonul Partajare, apoi „Adaugă la ecranul principal”.'}</p></fieldset><fieldset><legend>Progres</legend><button class="b" data-a="zero">${ic('undo')}Ia totul de la început</button><p class="mic">Progresul, favoritele și bugetul se păstrează doar pe acest telefon.</p></fieldset>`; },
   poze: () => `<h2>Fotografii</h2><p>Toate sunt fotografii reale. Au fost micșorate și unele decupate. Coperta: Tre Cime di Lavaredo, Unsplash.</p><ul class="cred">${Object.keys(credite).map(k => `<li><img src="foto/${k}-640.webp" alt="" loading="lazy"><span>${credit(k)}</span></li>`).join('')}</ul><h2>Date</h2><p>Harta: © OpenStreetMap. Rute: OSRM. Vremea: Open-Meteo. Programul restaurantelor: Google Maps, 30 decembrie 2026. Parcări și reguli: prags.bz, dreizinnen.com, dolomitisuperski.com. Apusul e calculat astronomic.</p><p>Licențele CC: <a ${X} href="https://creativecommons.org/licenses/">creativecommons.org</a>. Hartă: Leaflet. Iconițe: Lucide.</p>`
 };
 function maiMult(p) {
   const v = $('#v-mai-mult');
-  v.innerHTML = p && PAG[p] ? `<div class="lat sub"><header class="cap"><a class="inap" href="#mai-mult">${ic('st')}Mai mult</a><h1>${PAG[p][1]}</h1></header>${sub[p]()}</div>` : `<div class="lat"><header class="cap"><h1>Mai mult</h1></header><ul class="lk mari">${Object.entries(PAG).map(([k, [i, n]]) => `<li><a href="#mai-mult/${k}">${ic(i)}<span><b>${n}</b></span>${ic('dr')}</a></li>`).join('')}<li><button data-a="imparte">${ic('imparte')}<span><b>Distribuie excursia</b></span>${ic('dr')}</button></li></ul></div>`;
+  v.innerHTML = p && PAG[p] ? `<div class="lat sub"><header class="cap"><a class="inap" href="${B}mai-mult">${ic('st')}Mai mult</a><h1>${PAG[p][1]}</h1></header>${sub[p]()}</div>` : `<div class="lat"><header class="cap"><h1>Mai mult</h1></header><ul class="lk mari">${Object.entries(PAG).map(([k, [i, n]]) => `<li><a href="${B}mai-mult/${k}">${ic(i)}<span><b>${n}</b></span>${ic('dr')}</a></li>`).join('')}<li><button data-a="imparte">${ic('imparte')}<span><b>Distribuie excursia</b></span>${ic('dr')}</button></li></ul></div>`;
   if (p === 'buget') socot();
 }
 function socot() { const c = m.total().total * buget.cons / 100 * buget.pret, t = c + +buget.taxe + +buget.parc + +buget.mese + +buget.intrari, f = x => x.toFixed(2).replace('.', ',') + ' €'; if ($('#b-c')) { $('#b-c').textContent = f(c); $('#b-t').textContent = f(t); $('#b-p').textContent = f(t / Math.max(1, buget.pers)); } }
 
-/* ---------- navigarea între secțiuni ---------- */
-const TAB = [['acasa', 'casa', 'Acasă'], ['traseu', 'traseu', 'Traseu'], ['harta', 'harta', 'Hartă'], ['descopera', 'busola', 'Descoperă'], ['mai-mult', 'mai', 'Mai mult']];
-$('.bara').innerHTML = TAB.map(([k, i, n]) => `<a href="#${k}" data-t="${k}">${ic(i)}<span>${n}</span></a>`).join('');
-let ruta = ['acasa'], sus = {};
-const DESEN = { '1-ianuarie': ian, acasa: bord, traseu, harta, descopera, 'mai-mult': () => maiMult(ruta[1]) };
-function mergi() {
-  const vechi = ruta.join('/'); sus[vechi] = scrollY; const [a, b] = (location.hash.slice(1) || 'acasa').split('/'); ruta = DESEN[a] ? [a, b].filter(Boolean) : ['acasa'];
-  if ($('#galerie').open) $('#galerie').close(); document.body.classList.remove('h-plin');
-  const f = () => { $$('.v').forEach(v => v.hidden = v.id !== 'v-' + ruta[0]); $$('.bara a').forEach(x => x.dataset.t === (ruta[0] === '1-ianuarie' ? 'traseu' : ruta[0]) ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); document.body.dataset.v = ruta[0]; DESEN[ruta[0]](); if (ruta[0] === 'harta') h.redim(), h.deseneaza();
-    if (ruta[0] === '1-ianuarie' && ruta[1]) { const e = $('#x-' + ruta[1]); if (e) scrollTo(0, e.getBoundingClientRect().top + scrollY - 16); } else if (ruta[0] === 'traseu' && ruta[1]) { const e = $('#o-' + ruta[1]); if (e) scrollTo(0, e.getBoundingClientRect().top + scrollY - 20); } else scrollTo(0, ruta.join('/') !== vechi ? sus[ruta.join('/')] || 0 : scrollY); };
-  document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches && vechi !== ruta.join('/') ? (t => { t.ready.catch(() => {}); t.finished.catch(() => {}); })(document.startViewTransition(f)) : f();
+/* ---------- afișarea secțiunilor; ziua și secțiunea vin numai din nucleu.js ---------- */
+let ruta = ['acasa'];
+const DESEN = { acasa: bord, traseu, harta, descopera, 'mai-mult': () => maiMult(ruta[1]) };
+export const sectiuni = Object.keys(DESEN);
+export function arata(sec, sub) {
+  ruta = [sec, sub].filter(Boolean); if ($('.galerie').open) $('.galerie').close(); document.body.classList.remove('h-plin');
+  $$('.v').forEach(v => v.hidden = v.id !== 'v-' + sec); DESEN[sec](); if (sec === 'harta') { h.redim(); h.deseneaza(); }
+  return sec === 'traseu' && sub ? $('#o-' + sub) : null;
 }
+export const imprima = () => pdf();
 const tot = () => { DESEN[ruta[0]](); if (ruta[0] !== 'acasa') bord(); h.deseneaza(); };
 
 /* ---------- GPS: numai la apăsare, numai pe telefon ---------- */
@@ -246,7 +211,7 @@ const gpsEr = e => toast(e.code === 1 ? 'Accesul la locație e oprit. Alegeți l
 /* ---------- PDF ---------- */
 function pdf() {
   const p = m.program(), s = m.S;
-  $('#tipar').innerHTML = `<h1>Aventura din Dolomiți</h1><p>Denis și Mihaela, 30 decembrie 2026. Ore estimate la ${m.fmt(m.acum())}.</p><table><thead><tr><th>Ora</th><th>Locul</th><th>Drum</th><th>Adresa și telefon</th></tr></thead><tbody>${m.ordine().filter(i => s.st[i] === 'vizitat' || i === s.cur.id).map(i => `<tr><td>${s.st[i] === 'vizitat' ? 'vizitat' : m.fmt(s.cur.la)}</td><td><b>${m.loc(i).n}</b></td><td></td><td>${m.loc(i).adr || ''}</td></tr>`).join('')}${p.it.concat(p.acasa || []).map(x => { const L = m.loc(x.id); return `<tr><td>${m.fmt(m.la5(x.sos))}</td><td><b>${L.n}</b>${x.stai ? `<br>stați ${m.durata(x.stai)}` : ''}</td><td>${N1(x.km)} km, ${m.durata(x.cond)}</td><td>${L.adr || L.ll.join(', ')}${L.tel ? '<br>' + tel(L.tel) : ''}</td></tr>`; }).join('')}</tbody></table><p>Urgențe: 112. Starea drumurilor: traficul la +39 0471 200198.</p>`;
+  document.getElementById('tipar').innerHTML = `<h1>Aventura din Dolomiți</h1><p>Denis și Mihaela, 30 decembrie 2026. Ore estimate la ${m.fmt(m.acum())}.</p><table><thead><tr><th>Ora</th><th>Locul</th><th>Drum</th><th>Adresa și telefon</th></tr></thead><tbody>${m.ordine().filter(i => s.st[i] === 'vizitat' || i === s.cur.id).map(i => `<tr><td>${s.st[i] === 'vizitat' ? 'vizitat' : m.fmt(s.cur.la)}</td><td><b>${m.loc(i).n}</b></td><td></td><td>${m.loc(i).adr || ''}</td></tr>`).join('')}${p.it.concat(p.acasa || []).map(x => { const L = m.loc(x.id); return `<tr><td>${m.fmt(m.la5(x.sos))}</td><td><b>${L.n}</b>${x.stai ? `<br>stați ${m.durata(x.stai)}` : ''}</td><td>${N1(x.km)} km, ${m.durata(x.cond)}</td><td>${L.adr || L.ll.join(', ')}${L.tel ? '<br>' + tel(L.tel) : ''}</td></tr>`; }).join('')}</tbody></table><p>Urgențe: 112. Starea drumurilor: traficul la +39 0471 200198.</p>`;
   print();
 }
 
@@ -254,8 +219,6 @@ function pdf() {
 let inst = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); inst = e; });
 const n = id => m.loc(id).n;
 const A = {
-  plec(d) { plec = Math.max(540, Math.min(840, plec + +d.v)); tineIan(); ian(); }, bifa(d) { facut.has(d.v) ? facut.delete(d.v) : facut.add(d.v); tineIan(); ian(); }, bagaj(d, b) { const k = +d.v; bagaj.has(k) ? bagaj.delete(k) : bagaj.add(k); tineIan(); b.setAttribute('aria-pressed', bagaj.has(k)); },
-  gal2() { galerie('siusi'); }, async imparte2() { const url = location.origin + location.pathname + '#1-ianuarie', t = 'Alpe di Siusi, 1 ianuarie'; if (navigator.share) { try { await navigator.share({ title: t, text: t, url }); } catch {} } else open('https://wa.me/?text=' + E(t + ' ' + url), '_blank', 'noopener'); },
   incepe() { scrie('aventura-vazut', 1); $('#bord').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
   ajuns: d => cu(() => m.ajuns(d.id), d.id === 'home' ? 'Bine ați revenit la cazare.' : `Ați ajuns la ${n(d.id)}. Orele sunt recalculate.`),
   vizitat: d => cu(() => m.vizitat(d.id), `${n(d.id)}: vizitat. Orele sunt recalculate.`), viz: d => cu(() => m.vizitat(d.id), `${n(d.id)}: vizitat.`),
@@ -267,10 +230,10 @@ const A = {
   anuleaza() { if (inapoi) { m.pune(inapoi); tot(); toast('Am anulat.'); } },
   fav(d) { const da = m.comutaFav(d.id); if (ruta[1] === 'favorite') maiMult('favorite'); else $$(`[data-a=fav][data-id="${d.id}"]`).forEach(b => { b.classList.toggle('plin', da); b.setAttribute('aria-pressed', da); }); toast(da ? `${n(d.id)} e la favorite.` : 'Scos din favorite.'); },
   galerie: d => galerie(d.id), inchide: () => $$('dialog[open]').forEach(x => x.close()), g: d => { const b = $('.g-banda'); b.scrollBy({ left: d.v * b.clientWidth, behavior: 'smooth' }); },
-  async copie(d) { try { await navigator.clipboard.writeText(d.v); toast('Copiat.'); } catch { const f = $('#foaie'); f.innerHTML = `<p>Țineți apăsat ca să copiați:</p><p class="sel">${d.v}</p><button class="b" data-a="inchide">Închide</button>`; f.showModal(); } },
-  async imparte() { const url = location.origin + location.pathname, t = 'Aventura din Dolomiți'; if (navigator.share) { try { await navigator.share({ title: t, text: t, url }); } catch {} } else open('https://wa.me/?text=' + E(t + ' ' + url), '_blank', 'noopener'); },
+  async copie(d) { try { await navigator.clipboard.writeText(d.v); toast('Copiat.'); } catch { const f = $('.foaie'); f.innerHTML = `<p>Țineți apăsat ca să copiați:</p><p class="sel">${d.v}</p><button class="b" data-a="inchide">Închide</button>`; f.showModal(); } },
+  async imparte() { const url = location.origin + location.pathname + '#30-decembrie', t = 'Aventura din Dolomiți, 30 decembrie'; if (navigator.share) { try { await navigator.share({ title: t, text: t, url }); } catch {} } else open('https://wa.me/?text=' + E(t + ' ' + url), '_blank', 'noopener'); },
   pdf, meteo: () => meteo(true),
-  async gps() { toast('Caut poziția…'); try { await unde(); const l = m.langa(poz.ll); if (l.d < .7) { const f = $('#foaie'); f.innerHTML = `<h2>Sunteți la ${n(l.id)}?</h2><p>GPS-ul vă arată la ${l.d < .1 ? 'mai puțin de 100 m' : Math.round(l.d * 1000) + ' m'} de acest loc.</p><div class="doi"><button class="b aur" data-a="gpsda" data-id="${l.id}">Da, suntem aici</button><button class="b" data-a="inchide">Nu</button></div>`; f.showModal(); } else { bord(); toast(`Cea mai apropiată oprire e ${n(l.id)}, la ${N1(l.d)} km în linie dreaptă.`); } } catch (e) { gpsEr(e); } },
+  async gps() { toast('Caut poziția…'); try { await unde(); const l = m.langa(poz.ll); if (l.d < .7) { const f = $('.foaie'); f.innerHTML = `<h2>Sunteți la ${n(l.id)}?</h2><p>GPS-ul vă arată la ${l.d < .1 ? 'mai puțin de 100 m' : Math.round(l.d * 1000) + ' m'} de acest loc.</p><div class="doi"><button class="b aur" data-a="gpsda" data-id="${l.id}">Da, suntem aici</button><button class="b" data-a="inchide">Nu</button></div>`; f.showModal(); } else { bord(); toast(`Cea mai apropiată oprire e ${n(l.id)}, la ${N1(l.d)} km în linie dreaptă.`); } } catch (e) { gpsEr(e); } },
   gpsda(d) { A.inchide(); A.ajuns(d); },
   async 'gps-h'() { toast('Caut poziția…'); try { await unde(); h.arataEu(poz.ll, poz.pr); toast('Poziția rămâne doar pe telefon.'); } catch (e) { gpsEr(e); } },
   async unde() { try { await unde(); $('#unde').innerHTML = `<b class="sel">${poz.ll.map(x => x.toFixed(5)).join(', ')}</b> (precizie circa ${Math.round(poz.pr)} m)`; } catch (e) { gpsEr(e); } },
@@ -279,20 +242,21 @@ const A = {
   async filtru(d) { if (filtre.has(d.v)) filtre.delete(d.v); else { if (d.v === 'gps') { toast('Caut poziția…'); try { await unde(); } catch (e) { return gpsEr(e); } } filtre.add(d.v); } const x = $('.filt')?.scrollLeft; descopera(); $('.filt').scrollLeft = x; },
   set(d) { set[d.k] = d.v; scrie('aventura-setari', set); aspect(); maiMult('setari'); }, async instaleaza() { await inst.prompt(); inst = null; maiMult('setari'); }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && A[b.dataset.a]) { A[b.dataset.a](b.dataset, b); return; } if (e.target.tagName === 'DIALOG') e.target.close(); });
-document.addEventListener('input', e => { const k = e.target.dataset?.bg; if (k) { buget[k] = Math.max(0, parseFloat(e.target.value) || 0); scrie('aventura-buget', buget); socot(); } });
+Z.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && A[b.dataset.a]) { A[b.dataset.a](b.dataset, b); return; } if (e.target.tagName === 'DIALOG') e.target.close(); });
+Z.addEventListener('input', e => { const k = e.target.dataset?.bg; if (k) { buget[k] = Math.max(0, parseFloat(e.target.value) || 0); scrie('aventura-buget', buget); socot(); } });
 function aspect() { const r = document.documentElement; set.tema && set.tema !== 'auto' ? r.dataset.tema = set.tema : delete r.dataset.tema; r.classList.toggle('pasager', !!set.pasager); }
 
-async function meteo(f) { try { await w.incarcaMeteo(f); meteoErr = false; } catch { meteoErr = !w.M; if (f) toast('Vremea nu s-a putut actualiza.'); } if (!m.R) return; if (ruta[0] === 'acasa' || ruta[1] === 'meteo') DESEN[ruta[0]](); }
+async function meteo(f) { try { await w.incarcaMeteo(f); meteoErr = false; } catch { meteoErr = !w.M; if (f) toast('Vremea nu s-a putut actualiza.'); } if (!m.R) return; if (!Z.hidden && (ruta[0] === 'acasa' || ruta[1] === 'meteo')) DESEN[ruta[0]](); }
 
 /* ---------- pornirea ---------- */
+export async function porneste() {
 aspect(); m.incarca();
 try {
   const [, c] = await Promise.all([m.incarcaRute(), fetch('data/credite.json').then(r => r.json()).catch(() => ({}))]); credite = c;
-  history.scrollRestoration = 'manual'; addEventListener('hashchange', mergi); mergi(); meteo(); vreme2(); setInterval(() => document.hidden || vreme2(), 30 * 6e4);
-  setInterval(() => { if (document.hidden) return; if (ruta[0] === 'acasa' && !$('dialog[open]')) bord(); }, 30000); setInterval(() => document.hidden || meteo(), 15 * 6e4);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ruta[0] === 'acasa' || ruta[0] === 'traseu') DESEN[ruta[0]](); meteo(); } });
-  addEventListener('offline', () => toast('Fără internet. Traseul și orele merg în continuare.')); addEventListener('online', () => meteo());
+  meteo();
+  setInterval(() => { if (document.hidden) return; if (!Z.hidden && ruta[0] === 'acasa' && !$('dialog[open]')) bord(); }, 30000); setInterval(() => document.hidden || meteo(), 15 * 6e4);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (!Z.hidden && (ruta[0] === 'acasa' || ruta[0] === 'traseu')) DESEN[ruta[0]](); meteo(); } });
+  addEventListener('offline', () => Z.hidden || toast('Fără internet. Traseul și orele merg în continuare.')); addEventListener('online', () => meteo());
 } catch (e) { console.error(e); $('#bord').innerHTML = `<div class="gol"><p>Programul nu s-a încărcat. Verificați semnalul și reîncărcați pagina.</p><button class="b" onclick="location.reload()">Reîncarcă</button></div>`; }
+}
 const im = $('.erou picture img'); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) addEventListener('scroll', () => { if (ruta[0] === 'acasa' && scrollY < innerHeight) im.parentElement.style.transform = `translateY(${scrollY * .22}px)`; }, { passive: true });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

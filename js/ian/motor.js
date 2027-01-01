@@ -6,7 +6,7 @@ const CH = 'aventura-ian-v3';
 export let R = null; export const incarcaRute = async () => { R = R || await (await fetch('data/ian.json')).json(); };
 const gol = () => ({ plec: PLEC, st: {}, dur: {}, pauze: {}, incl: {}, cabana: 'huber', cur: { id: 'home', mod: 'aici', la: null }, gata: null });
 export let S = { plan: 'A', A: gol(), B: gol(), fav: [], bagaj: { A: [], B: [] }, buget: { A: {}, B: {} } };
-export function incarca() { let s; try { s = JSON.parse(localStorage.getItem(CH)); } catch {} if (s?.A && s?.B) S = { ...S, ...s }; else { try { const v = JSON.parse(localStorage.getItem('aventura-ian')); if (v?.plec) S.A.plec = v.plec; } catch {} } }
+export function incarca() { let s; try { s = JSON.parse(localStorage.getItem(CH)); } catch {} if (s?.A && s?.B) { S = { ...S, ...s }; ['A', 'B'].forEach(k => { if (S[k].cur.id !== 'home' && !PLANURI[k].pas.some(x => x.id === S[k].cur.id)) S[k].cur = { id: 'targ', mod: 'drum', la: S[k].cur.la }; }); } else { try { const v = JSON.parse(localStorage.getItem('aventura-ian')); if (v?.plec) S.A.plec = v.plec; } catch {} } }
 export const salveaza = () => { try { localStorage.setItem(CH, JSON.stringify(S)); } catch {} };
 export const copie = () => JSON.parse(JSON.stringify(S));
 export const pune = s => { S = s; salveaza(); };
@@ -19,6 +19,8 @@ export const apus = () => soare([46.5424, 11.6169], ZI).apus, rasarit = () => so
 export const cabana = (s = S) => CABANE.find(c => c.id === P(s).cabana) || CABANE[0];
 export const pas = (id, s = S) => { if (id === 'home') return ACASA; const p = PLANURI.A.pas.find(x => x.id === id) || PLANURI.B.pas.find(x => x.id === id); if (p?.masa) { const c = cabana(s); return { ...p, n: 'Prânz la ' + c.n, nod: c.nod || c.id, ll: c.ll, pid: c.pid, tel: c.tel, web: c.web, buc: c.buc, d: c.sp + '. ' + c.nota + '.', sig: c.sig, cabana: c }; } return p; };
 export const durLa = (id, s = S) => P(s).dur[id] ?? pas(id, s).dur;
+/* ora limită de plecare ca să prindeți începutul la 18:45 */
+export const celTarziu = (s = S) => { const x = program(s).it.find(y => y.L.fix); return x ? 1125 - x.d.min : null; };
 const activ = (x, s) => !(x.opt && !P(s).incl[x.id]);
 export const toti = (s = S) => plan(s).pas.map(x => x.id);
 export function ramase(s = S) { const p = P(s), o = toti(s), i = o.indexOf(p.cur.id); return o.slice(p.cur.id === 'home' ? 0 : i + 1).filter(id => activ(pas(id, s), s) && !p.st[id]); }
@@ -32,7 +34,10 @@ export function drum(a, b) {
   const cab = sens => o.push({ tip: 'cab', km: 4.4, min: 15, g: R.cab, sens });
   const scurt = (p, q) => { const k = dist(p.ll, q.ll) * 1.3; o.push({ tip: 'jos', km: k, min: Math.max(2, Math.round(k / 4 * 60)), aprox: 1 }); };
   const ox = SUS.includes(x), oy = SUS.includes(y);
-  if (ox && oy) jos(x, y);
+  const mers = (km, min) => o.push({ tip: 'jos', km, min, aprox: 1 });
+  if (y === 'ober') { if (x === 'home') auto('home>ober'); else if (ox) { jos(x, 'sus'); cab(0); mers(.2, 5); auto('parc>ober'); } else if (x === 'jos' || x === 'parc') { if (x === 'jos') mers(.2, 3); auto('parc>ober'); } else if (x === 'walther' || x === 'centru') { mers(.4, 6); auto('walther>ober'); } else { if (x !== 'garaj') scurt(a, { ll: PLANURI.B.pas[0].ll }); auto('garaj>ober'); } }
+  else if (x === 'ober') auto('ober>home');
+  else if (ox && oy) jos(x, y);
   else if (oy) { if (x === 'home') { auto('home>parc'); o.push({ tip: 'jos', km: .2, min: 3, aprox: 1 }); } else if (x === 'parc') o.push({ tip: 'jos', km: .2, min: 3, aprox: 1 }); cab(1); jos('sus', y); }
   else if (ox) { jos(x, 'sus'); cab(0); if (y !== 'jos') { o.push({ tip: 'jos', km: .2, min: 5, aprox: 1 }); if (y === 'home') auto('parc>home'); else { auto('parc>walther'); o.push({ tip: 'jos', km: .4, min: 5, aprox: 1 }); } } }
   else if (x === 'home') { if (y === 'parc') auto('home>parc'); else if (y === 'jos') { auto('home>parc'); o.push({ tip: 'jos', km: .2, min: 3, aprox: 1 }); } else if (y === 'walther' || y === 'centru') { auto('walther>home'); } else { auto('home>garaj'); if (y !== 'garaj') scurt({ ll: PLANURI.B.pas[0].ll }, b); } }
@@ -49,11 +54,11 @@ export function program(s = S, t = acum()) {
   const p = P(s), it = []; if (p.gata != null) return { it, acasa: null, km: 0, av: [], plecare: null };
   let a = pas(p.cur.id, s), gata; const c = p.cur;
   if (c.id === 'home') gata = c.mod === 'drum' ? c.la : inZi() ? Math.max(p.plec, t) : p.plec;
-  else gata = c.mod === 'aici' ? Math.max(t, c.la + durLa(c.id, s) + (p.pauze[c.id] || 0)) : c.la;
+  else gata = c.mod === 'aici' ? (pas(c.id, s).fix ? Math.max(t, pas(c.id, s).pana) : Math.max(t, c.la + durLa(c.id, s) + (p.pauze[c.id] || 0))) : c.la;
   const plecare = gata; let prim = true, km = 0;
   for (const id of [...ramase(s), 'home']) {
     const L = pas(id, s), d = drum(a, L); let sos = gata + d.min; if (prim && c.mod === 'drum') sos = Math.max(t, sos); prim = false;
-    const st = id === 'home' ? 0 : durLa(id, s), pz = p.pauze[id] || 0; let astept = 0; if (L.dela && sos < L.dela) astept = L.dela - sos;
+    const st = id === 'home' ? 0 : L.fix ? Math.max(0, L.pana - Math.max(sos, L.dela)) : durLa(id, s), pz = p.pauze[id] || 0; let astept = 0; if (L.dela && sos < L.dela) astept = L.dela - sos;
     const cb = d.et.findIndex(e => e.tip === 'cab'), laCab = cb < 0 ? null : gata + d.et.slice(0, cb).reduce((x, e) => x + e.min, 0);
     it.push({ id, L, d, sos, stai: st, pauza: pz, astept, pleaca: sos + astept + st + pz, laCab, sens: cb < 0 ? null : d.et[cb].sens }); km += d.km; gata = it.at(-1).pleaca; a = L;
   }
@@ -68,7 +73,8 @@ function avertizari(r, s) {
     else if (x.L.nod === 'pan' && x.pleaca > ap - 45) av.push({ id: x.id, t: 'Întoarcerea de la Panorama prinde întunericul', d: 'Drumul înapoi ține circa 40 de minute.' });
     if (x.L.buc?.length) { if (x.sos > x.L.buc[1] - 20) av.push({ id: x.id, grav: 1, t: `${x.L.n.replace('Prânz la ', '')}: bucătăria e închisă`, d: `Servește până la ${F(x.L.buc[1])}, ajungeți la ${F(x.sos)}.` }); else if (x.sos < x.L.buc[0] - 5) av.push({ id: x.id, t: `${x.L.n.replace('Prânz la ', '')}: bucătăria deschide la ${F(x.L.buc[0])}`, d: 'Mai plimbați-vă puțin înainte.' }); }
     if (x.L.inch && x.sos > x.L.inch - 15) av.push({ id: x.id, grav: x.id === 'terme' || x.id === 'cafea' ? 1 : 0, t: `${x.L.n}: ajungeți prea târziu`, d: `Se închide la ${F(x.L.inch)}, ajungeți la ${F(x.sos)}.` });
-    if (x.astept > 10) av.push({ id: x.id, t: `${x.L.n}: deschide la ${F(x.L.dela)}`, d: `Ajungeți cu ${Math.round(x.astept)} minute mai devreme.` });
+    if (x.L.fix && x.sos > 1155) av.push({ id: x.id, grav: 1, t: 'Pierdeți din săniuș', d: `Ajungeți la Obereggen la ${F(x.sos)}, iar pista se închide la 22:00.` });
+    if (x.astept > 10 && !x.L.fix) av.push({ id: x.id, t: `${x.L.n}: deschide la ${F(x.L.dela)}`, d: `Ajungeți cu ${Math.round(x.astept)} minute mai devreme.` });
   }
   return av;
 }

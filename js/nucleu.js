@@ -20,7 +20,7 @@ let acum = null; const sus = {};
 const ic = i => `<svg aria-hidden="true"><use href="icon/semne.svg#${i}"/></svg>`;
 export function afiseaza() {
   const r = citeste(), a = adresa(r); if (location.hash !== a) history.replaceState(history.state, '', a);
-  if (acum) sus[acum] = scrollY; const alta = acum !== a; acum = a; ses.set(r.z.k);
+  if (acum === a) return; if (acum) sus[acum] = scrollY; const alta = acum !== a; acum = a; ses.set(r.z.k);
   const f = () => {
     document.documentElement.dataset.zi = r.z.k; document.body.dataset.v = r.sec; document.title = r.z.k === '1-ianuarie' ? 'Prima aventură din 2027' : 'Aventura din Dolomiți';
     ZILE.forEach(z => document.getElementById(z.el).hidden = z !== r.z);

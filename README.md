@@ -1,5 +1,5 @@
 # Aventura din Dolomiți
-Ghid de excursie pentru două zile: 30 decembrie 2026 (Lago di Braies, Tre Cime) și 1 ianuarie 2027 (Alpe di Siusi, cu Merano ca Plan B).
+Ghid de excursie pentru trei zile: 30 decembrie 2026 (Lago di Braies, Tre Cime), 1 ianuarie 2027 (Alpe di Siusi, Obereggen) și 2 ianuarie 2027 (Urban, QC Spa Dolomiti; `js/doi/`).
 
 - `js/nucleu.js`: singura sursă pentru ziua activă; adrese `#<zi>/<secțiune>/<detaliu>`
 - `js/app.js`, `js/data.js`, `js/motor.js`, `js/harta.js`: 30 decembrie

@@ -3,7 +3,8 @@
 import { roma } from './motor.js';
 import * as z30 from './app.js';
 import * as z1 from './ian/app.js';
-export const ZILE = [{ k: '30-decembrie', data: '2026-12-30', n: '30 decembrie', el: 'z30', m: z30 }, { k: '1-ianuarie', data: '2027-01-01', n: '1 ianuarie', el: 'z1', m: z1 }];
+import * as z2 from './doi/app.js';
+export const ZILE = [{ k: '30-decembrie', data: '2026-12-30', n: '30 decembrie', el: 'z30', m: z30 }, { k: '1-ianuarie', data: '2027-01-01', n: '1 ianuarie', el: 'z1', m: z1 }, { k: '2-ianuarie', data: '2027-01-02', n: '2 ianuarie', el: 'z2', m: z2 }];
 const SEC = [['acasa', 'casa', 'Acasă'], ['traseu', 'traseu', 'Traseu'], ['harta', 'harta', 'Hartă'], ['descopera', 'busola', 'Descoperă'], ['mai-mult', 'mai', 'Mai mult']];
 const ses = { get: () => { try { return sessionStorage.getItem('aventura-zi'); } catch { return null; } }, set: v => { try { sessionStorage.setItem('aventura-zi', v); } catch {} } };
 export function ziImplicita() { const s = ses.get(), a = roma().zi; return ZILE.find(z => z.k === s) || ZILE.find(z => z.data === a) || ZILE.find(z => z.data > a) || ZILE.at(-1); }
@@ -22,7 +23,7 @@ export function afiseaza() {
   const r = citeste(), a = adresa(r); if (location.hash !== a) history.replaceState(history.state, '', a);
   if (acum === a) return; if (acum) sus[acum] = scrollY; const alta = acum !== a; acum = a; ses.set(r.z.k);
   const f = () => {
-    document.documentElement.dataset.zi = r.z.k; document.body.dataset.v = r.sec; document.title = r.z.k === '1-ianuarie' ? 'Prima aventură din 2027' : 'Aventura din Dolomiți';
+    document.documentElement.dataset.zi = r.z.k; document.body.dataset.v = r.sec; document.title = r.z.k === '1-ianuarie' ? 'Prima aventură din 2027' : r.z.k === '2-ianuarie' ? 'Zi la terme, 2 ianuarie' : 'Aventura din Dolomiți';
     ZILE.forEach(z => document.getElementById(z.el).hidden = z !== r.z);
     document.querySelector('.bara').innerHTML = SEC.map(([k, i, n]) => `<a href="#${r.z.k}${k === 'acasa' ? '' : '/' + k}" ${k === r.sec ? 'aria-current="page"' : ''}>${ic(i)}<span>${n}</span></a>`).join('');
     document.querySelector('.comut').innerHTML = ZILE.map(z => `<a href="#${z.k}${r.sec === 'acasa' ? '' : '/' + r.sec}" ${z === r.z ? 'aria-current="true"' : ''}>${z.n}</a>`).join('');
@@ -31,5 +32,5 @@ export function afiseaza() {
   if (alta && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches && document.visibilityState === 'visible') { const t = document.startViewTransition(f); t.ready.catch(() => {}); t.finished.catch(() => {}); } else f();
 }
 history.scrollRestoration = 'manual'; addEventListener('hashchange', afiseaza); addEventListener('popstate', () => { if (adresa(citeste()) !== acum) afiseaza(); });
-await Promise.all([z30.porneste(), z1.porneste()]); afiseaza();
+await Promise.all([z30.porneste(), z1.porneste(), z2.porneste()]); afiseaza();
 if ('serviceWorker' in navigator) { const avea = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { document.addEventListener('visibilitychange', () => document.hidden || r.update().catch(() => {})); }).catch(() => {}); let o = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (avea && !o) { o = true; location.reload(); } }); }

@@ -1,7 +1,8 @@
 /* Ediția 1 ianuarie 2027. Desenează doar în #z1 și folosește doar datele din js/ian/. */
 import * as D from './date.js';
 import * as m from './motor.js';
-import * as w from './meteo.js';
+import { creaza } from './meteo.js';
+const w = creaza(D.METEO, D.ZI, 'aventura-ian-meteo');
 import * as h from './harta.js';
 const Z = document.getElementById('z1'), B = '#1-ianuarie/', $ = (s, r = Z) => r.querySelector(s), $$ = (s, r = Z) => [...r.querySelectorAll(s)], V = k => $(`[data-v="${k}"]`);
 const E = encodeURIComponent, X = 'target="_blank" rel="noopener"', ic = i => `<svg aria-hidden="true"><use href="icon/semne.svg#${i}"/></svg>`, N1 = x => x < .05 ? '0' : x.toFixed(x < 10 ? 1 : 0).replace('.', ','), esc = s => String(s).replace(/"/g, '&quot;');

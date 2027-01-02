@@ -8,8 +8,9 @@ export function plan(S, PASI, acum) { // acum = minute în Italia sau null, dac�
     if (acum != null && p === urm && S.plecat?.[p.id] == null && acum > pleaca && acum <= p.pl + 90) { pleaca = acum; auto = true; }
     const sos = pleaca + p.min + (p.jos || 0), e = Math.max(p.o, sos); ore[p.id] = e; duce = e - p.o; if (p === urm) ore._urm = { pleaca, sos, auto };
   }
-  const q = ore.qc; if (!S.facut.qc) { if (q > SPA_MAX) al.push(['rau', 'Ați ajunge la spa după 11:30', 'Peste 30 de minute întârziere intrarea nu mai e garantată. Sunați acum la spa.', 'spa']); else if (q > SPA) al.push(['atentie', `Ajungeți la spa cu ${q - SPA} min întârziere`, 'E în limita de 30 de minute. Mergeți direct acolo.', 'spa']); }
+  const q = ore.qc, pq = PASI.find(p => p.id === 'qc');
+  if (!S.facut.urban && pq.pl < 570) al.push(['atentie', `Pe ruta de rezervă plecați la ${Math.floor(pq.pl / 60)}:${String(pq.pl % 60).padStart(2, '0')}`, 'Luați micul dejun mai devreme, la Loacker de la 7:30 sau la Cooper de la 8:00.']); if (!S.facut.qc) { if (q > SPA_MAX) al.push(['rau', 'Ați ajunge la spa după 11:30', 'Peste 30 de minute întârziere intrarea nu mai e garantată. Sunați acum la spa.', 'spa']); else if (q > SPA) al.push(['atentie', `Ajungeți la spa cu ${q - SPA} min întârziere`, 'E în limita de 30 de minute. Mergeți direct acolo.', 'spa']); }
   if (!S.facut.moena && ore.moena > 1080) al.push(['atentie', 'Rămâne puțin timp pentru Moena', ore.moena >= 1110 ? 'Mergeți direct la cină.' : `Aveți cam ${1110 - ore.moena} de minute. Alegeți piețele și cimpoierii.`]);
-  if (!S.facut.cina) { if (ore.cina > BUC - 30) al.push(['rau', 'Prea târziu pentru bucătărie', 'Bucătăria se închide la 21:00. Sunați restaurantul.', 'cina']); else if (ore.cina > CINA + 10) al.push(['atentie', `Întârziați ${ore.cina - CINA} min la cină`, 'Anunțați restaurantul.', 'cina']); }
+  if (!S.facut.cina) { if (ore.cina > (S.cina === 'panna' ? 1320 : BUC) - 30) al.push(['rau', 'Prea târziu pentru bucătărie', 'Bucătăria se închide curând. Sunați restaurantul.', 'cina']); else if (ore.cina > PASI.find(p => p.id === 'cina').o + 10) al.push(['atentie', `Întârziați ${ore.cina - PASI.find(p => p.id === 'cina').o} min la cină`, 'Anunțați restaurantul.', 'cina']); }
   ore.pleacaCasa = Math.max(1230, ore.cina + 90); return { ore, al, urm };
 }
